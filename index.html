@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ONII Kpop Shop</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: #fdfbff;
+}
+
+/* HEADER */
+header {
+    background: linear-gradient(45deg, #ffc0cb, #cde7ff);
+    padding: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.cart {
+    cursor: pointer;
+}
+
+/* SEARCH */
+.search-box {
+    text-align: center;
+    margin: 20px;
+}
+
+.search-box input {
+    padding: 10px;
+    width: 60%;
+    border-radius: 20px;
+    border: 1px solid #ccc;
+}
+
+/* FILTER */
+.filters {
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+.filters button {
+    margin: 5px;
+    padding: 8px 15px;
+    border: none;
+    border-radius: 20px;
+    background: #eee;
+    cursor: pointer;
+}
+
+.filters button.active {
+    background: #ff9ecf;
+    color: white;
+}
+
+/* PRODUCTS */
+.products {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    padding: 20px;
+}
+
+.card {
+    background: white;
+    border-radius: 15px;
+    padding: 10px;
+    text-align: center;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    transition: 0.3s;
+}
+
+.card:hover {
+    transform: scale(1.05);
+}
+
+.card img {
+    width: 100%;
+    border-radius: 10px;
+}
+
+button.buy {
+    background: #ff9ecf;
+    border: none;
+    padding: 10px;
+    border-radius: 20px;
+    cursor: pointer;
+}
+
+/* CART */
+.modal {
+    display: none;
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.5);
+}
+
+.modal-content {
+    background: white;
+    width: 300px;
+    margin: 10% auto;
+    padding: 20px;
+    border-radius: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h2>🎀 ONII Store</h2>
+    <div class="cart" onclick="openCart()">🛒 (<span id="count">0</span>)</div>
+</header>
+
+<!-- SEARCH -->
+<div class="search-box">
+    <input type="text" id="search" placeholder="Tìm sản phẩm..." onkeyup="filterProducts()">
+</div>
+
+<!-- FILTER -->
+<div class="filters">
+    <button onclick="setFilter('all')" class="active">Tất cả</button>
+    <button onclick="setFilter('BTS')">BTS</button>
+    <button onclick="setFilter('SEVENTEEN')">SEVENTEEN</button>
+</div>
+
+<div class="products" id="products"></div>
+
+<!-- CART -->
+<div class="modal" id="cartModal">
+    <div class="modal-content">
+        <h3>Giỏ hàng</h3>
+        <ul id="cartItems"></ul>
+        <p><b>Tổng: <span id="total">0</span>đ</b></p>
+        <button onclick="closeCart()">Đóng</button>
+    </div>
+</div>
+
+<script>
+const products = [
+    {name: "BTS Album", group: "BTS", price: 400000, img: "https://via.placeholder.com/200"},
+    {name: "BTS Photocard", group: "BTS", price: 150000, img: "https://via.placeholder.com/200"},
+    {name: "SEVENTEEN Album", group: "SEVENTEEN", price: 350000, img: "https://via.placeholder.com/200"},
+    {name: "SEVENTEEN Binder", group: "SEVENTEEN", price: 120000, img: "https://via.placeholder.com/200"}
+];
+
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+let currentFilter = "all";
+
+/* HIỂN THỊ */
+function renderProducts(list) {
+    let html = "";
+    list.forEach((p, i) => {
+        html += `
+        <div class="card">
+            <img src="${p.img}">
+            <h3>${p.name}</h3>
+            <p>${p.price.toLocaleString()}đ</p>
+            <button class="buy" onclick="addToCart(${i})">Mua</button>
+        </div>`;
+    });
+    document.getElementById("products").innerHTML = html;
+}
+
+/* SEARCH + FILTER */
+function filterProducts() {
+    let keyword = document.getElementById("search").value.toLowerCase();
+
+    let filtered = products.filter(p => {
+        return (currentFilter === "all" || p.group === currentFilter)
+            && p.name.toLowerCase().includes(keyword);
+    });
+
+    renderProducts(filtered);
+}
+
+/* SET FILTER */
+function setFilter(group) {
+    currentFilter = group;
+
+    document.querySelectorAll(".filters button").forEach(btn => btn.classList.remove("active"));
+    event.target.classList.add("active");
+
+    filterProducts();
+}
+
+/* CART */
+function addToCart(i) {
+    cart.push(products[i]);
+    localStorage.setItem("cart", JSON.stringify(cart));
+    updateCart();
+}
+
+function updateCart() {
+    document.getElementById("count").innerText = cart.length;
+
+    let total = 0;
+    let html = "";
+
+    cart.forEach(item => {
+        total += item.price;
+        html += `<li>${item.name}</li>`;
+    });
+
+    document.getElementById("cartItems").innerHTML = html;
+    document.getElementById("total").innerText = total.toLocaleString();
+}
+
+function openCart() {
+    document.getElementById("cartModal").style.display = "block";
+}
+
+function closeCart() {
+    document.getElementById("cartModal").style.display = "none";
+}
+
+filterProducts();
+updateCart();
+</script>
+
+</body>
+</html>
